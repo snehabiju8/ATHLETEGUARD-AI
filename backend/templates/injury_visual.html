@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Injury Visualization - AthleteGuard AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        header h1 {
+            font-size: 28px;
+        }
+        
+        header a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        header a:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .body-visualization {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        
+        .body-figure {
+            text-align: center;
+        }
+        
+        .body-figure h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        svg {
+            max-width: 250px;
+            height: auto;
+        }
+        
+        .injury-info {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .injury-info p {
+            margin: 8px 0;
+        }
+        
+        .injury-info strong {
+            color: #667eea;
+        }
+        
+        .region-highlight {
+            fill: #d32f2f;
+            opacity: 0.8;
+        }
+        
+        .region-neutral {
+            fill: #e0e0e0;
+            opacity: 0.6;
+        }
+        
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+        
+        .back-button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Injury Visualization</h1>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </header>
+    
+    <div class="container">
+        <div class="card">
+            <h2>Your Potential Injury Area</h2>
+            
+            <div class="body-visualization">
+                <!-- Front View -->
+                <div class="body-figure">
+                    <h3>Front View</h3>
+                    <svg viewBox="0 0 100 300" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Head -->
+                        <circle cx="50" cy="30" r="20" fill="#f5a962"/>
+                        
+                        <!-- Neck -->
+                        <rect x="45" y="50" width="10" height="15" fill="#f5a962"/>
+                        
+                        <!-- Shoulders -->
+                        <line x1="35" y1="65" x2="65" y2="65" stroke="#ccc" stroke-width="1"/>
+                        
+                        <!-- Torso -->
+                        <ellipse cx="50" cy="110" rx="20" ry="35" fill="#e8e8e8"/>
+                        
+                        <!-- Left Arm -->
+                        <line x1="30" y1="70" x2="20" y2="150" stroke="#ccc" stroke-width="8"/>
+                        <circle cx="18" cy="160" r="6" fill="#f5a962"/>
+                        
+                        <!-- Right Arm -->
+                        <line x1="70" y1="70" x2="80" y2="150" stroke="#ccc" stroke-width="8"/>
+                        <circle cx="82" cy="160" r="6" fill="#f5a962"/>
+                        
+                        <!-- Left Leg -->
+                        <line x1="40" y1="145" x2="38" y2="250" stroke="#ccc" stroke-width="8"/>
+                        <circle cx="37" cy="270" r="5" fill="#f5a962"/>
+                        
+                        <!-- Right Leg -->
+                        <line x1="60" y1="145" x2="62" y2="250" stroke="#ccc" stroke-width="8"/>
+                        <circle cx="63" cy="270" r="5" fill="#f5a962"/>
+                        
+                        <!-- Highlight injury region -->
+                        {% if injury_region.lower() in ['shoulder', 'shoulders'] %}
+                            <ellipse cx="30" cy="70" rx="8" ry="12" class="region-highlight"/>
+                            <ellipse cx="70" cy="70" rx="8" ry="12" class="region-highlight"/>
+                        {% elif injury_region.lower() in ['knee', 'knees'] %}
+                            <circle cx="38" cy="210" r="7" class="region-highlight"/>
+                            <circle cx="62" cy="210" r="7" class="region-highlight"/>
+                        {% elif injury_region.lower() in ['ankle', 'ankles'] %}
+                            <circle cx="37" cy="270" r="6" class="region-highlight"/>
+                            <circle cx="63" cy="270" r="6" class="region-highlight"/>
+                        {% elif injury_region.lower() in ['hip', 'hips'] %}
+                            <circle cx="38" cy="145" r="8" class="region-highlight"/>
+                            <circle cx="62" cy="145" r="8" class="region-highlight"/>
+                        {% elif injury_region.lower() == 'spine' %}
+                            <line x1="50" y1="65" x2="50" y2="145" stroke="#d32f2f" stroke-width="6" opacity="0.8"/>
+                        {% elif injury_region.lower() == 'concussion' %}
+                            <circle cx="50" cy="30" r="20" class="region-highlight"/>
+                        {% else %}
+                            <!-- Default neutral color if no specific region -->
+                            <ellipse cx="50" cy="110" rx="20" ry="35" class="region-neutral"/>
+                        {% endif %}
+                    </svg>
+                </div>
+                
+                <!-- Back View -->
+                <div class="body-figure">
+                    <h3>Back View</h3>
+                    <svg viewBox="0 0 100 300" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Head -->
+                        <circle cx="50" cy="30" r="20" fill="#f5a962"/>
+                        
+                        <!-- Neck -->
+                        <rect x="45" y="50" width="10" height="15" fill="#f5a962"/>
+                        
+                        <!-- Shoulders -->
+                        <line x1="35" y1="65" x2="65" y2="65" stroke="#ccc" stroke-width="1"/>
+                        
+                        <!-- Back -->
+                        <ellipse cx="50" cy="110" rx="20" ry="35" fill="#e8e8e8"/>
+                        
+                        <!-- Left Arm (Back) -->
+                        <line x1="30" y1="70" x2="15" y2="150" stroke="#ccc" stroke-width="8"/>
+                        <circle cx="12" cy="160" r="6" fill="#f5a962"/>
+                        
+                        <!-- Right Arm (Back) -->
+                        <line x1="70" y1="70" x2="85" y2="150" stroke="#ccc" stroke-width="8"/>
+                        <circle cx="88" cy="160" r="6" fill="#f5a962"/>
+                        
+                        <!-- Left Leg (Back) -->
+                        <line x1="40" y1="145" x2="38" y2="250" stroke="#ccc" stroke-width="8"/>
+                        <circle cx="37" cy="270" r="5" fill="#f5a962"/>
+                        
+                        <!-- Right Leg (Back) -->
+                        <line x1="60" y1="145" x2="62" y2="250" stroke="#ccc" stroke-width="8"/>
+                        <circle cx="63" cy="270" r="5" fill="#f5a962"/>
+                        
+                        <!-- Spine line -->
+                        <line x1="50" y1="65" x2="50" y2="145" stroke="#999" stroke-width="2" stroke-dasharray="3,3"/>
+                        
+                        <!-- Highlight injury region -->
+                        {% if injury_region.lower() in ['shoulder', 'shoulders'] %}
+                            <ellipse cx="30" cy="70" rx="8" ry="12" class="region-highlight"/>
+                            <ellipse cx="70" cy="70" rx="8" ry="12" class="region-highlight"/>
+                        {% elif injury_region.lower() in ['knee', 'knees'] %}
+                            <circle cx="38" cy="210" r="7" class="region-highlight"/>
+                            <circle cx="62" cy="210" r="7" class="region-highlight"/>
+                        {% elif injury_region.lower() in ['ankle', 'ankles'] %}
+                            <circle cx="37" cy="270" r="6" class="region-highlight"/>
+                            <circle cx="63" cy="270" r="6" class="region-highlight"/>
+                        {% elif injury_region.lower() in ['hip', 'hips'] %}
+                            <circle cx="38" cy="145" r="8" class="region-highlight"/>
+                            <circle cx="62" cy="145" r="8" class="region-highlight"/>
+                        {% elif injury_region.lower() == 'spine' %}
+                            <line x1="50" y1="65" x2="50" y2="145" stroke="#d32f2f" stroke-width="6" opacity="0.8"/>
+                        {% else %}
+                            <!-- Default neutral -->
+                            <ellipse cx="50" cy="110" rx="20" ry="35" class="region-neutral"/>
+                        {% endif %}
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="injury-info">
+                <p><strong>Affected Region:</strong> {{ injury_region }}</p>
+                <p><strong>Highlighted in Red:</strong> The area shown in red indicates the region with highest injury risk based on your assessment.</p>
+                <p><strong>Recommendation:</strong> Follow your personalized training schedule and diet plan to reduce injury risk. Consider physiotherapy if pain persists.</p>
+            </div>
+            
+            <a href="{{ url_for('dashboard') }}" class="back-button">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

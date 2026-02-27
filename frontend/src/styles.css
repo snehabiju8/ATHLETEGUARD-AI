@@ -1,0 +1,35 @@
+/* Basic reset and layout */
+body, html, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: Arial, sans-serif;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #283e4a;
+  color: #fff;
+  padding: 0.5rem 1rem;
+}
+
+.navbar .logo {
+  font-weight: bold;
+}
+
+.navbar .nav-links {
+  list-style: none;
+  display: flex;
+  gap: 1rem;
+}
+
+.navbar .nav-links a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.page {
+  padding: 1rem;
+}

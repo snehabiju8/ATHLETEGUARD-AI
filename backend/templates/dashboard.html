@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AthleteGuard AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        header h1 {
+            font-size: 28px;
+        }
+        
+        header a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        header a:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .welcome-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .welcome-section h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .risk-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        .risk-low {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .risk-medium {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+        
+        .risk-high {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .injury-info {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .injury-info p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        
+        .injury-info strong {
+            color: #667eea;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        table th,
+        table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table th {
+            background: #f0f0f0;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .diet-item {
+            background: #f9f9f9;
+            padding: 12px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+            border-radius: 3px;
+        }
+        
+        .diet-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .error-message {
+            background: #ffebee;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>AthleteGuard AI Dashboard</h1>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </header>
+    
+    <div class="container">
+        {% if error %}
+        <div class="error-message">Error: {{ error }}</div>
+        {% endif %}
+        
+        <div class="welcome-section">
+            <h2>Welcome, {{ player_name }}!</h2>
+            <p>Here's your personalized injury risk assessment and training recommendations.</p>
+            <div class="risk-badge risk-{{ injury_risk.lower() }}">
+                Injury Risk Level: {{ injury_risk.upper() }}
+            </div>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- Injury Information Card -->
+            <div class="card">
+                <h3>Injury Risk Assessment</h3>
+                <div class="injury-info">
+                    <p><strong>Risk Level:</strong> {{ injury_risk }}</p>
+                    <p><strong>Affected Area:</strong> {{ injury_region }}</p>
+                    <p><strong>Likely Cause:</strong> {{ injury_cause }}</p>
+                </div>
+                <a href="{{ url_for('injury_visual', region=injury_region) }}" class="btn btn-primary">View Injury Area</a>
+            </div>
+            
+            <!-- Weekly Training Schedule Card -->
+            <div class="card">
+                <h3>Weekly Training Schedule</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for day, activity in training_schedule %}
+                        <tr>
+                            <td><strong>{{ day }}</strong></td>
+                            <td>{{ activity }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Diet Plan Card -->
+        <div class="card">
+            <h3>Personalized Diet Plan</h3>
+            <div>
+                {% for category, content in diet_plan %}
+                <div class="diet-item">
+                    <strong>{{ category }}</strong>
+                    {{ content }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <form method="POST" action="{{ url_for('predict') }}" style="margin: 0;">
+                <button type="submit" class="btn btn-primary">Generate New Assessment</button>
+            </form>
+            <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+        </div>
+    </div>
+</body>
+</html>
