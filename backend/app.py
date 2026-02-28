@@ -15,10 +15,18 @@ from flask import Flask, render_template, request, redirect, url_for, session, j
 from functools import wraps
 from auth import init_db, register_user, authenticate_user, get_player_name
 from planner import generate_complete_plan, get_plan_summary
+# bring in the ML prediction helper (used directly on assessment page)
+from logic import predict_risk
 import os
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.secret_key = 'your-secret-key-change-in-production'  # Change this in production
+
+# === directory setup ===
+# Ensure core folders exist so code using them can be cross-platform-safe
+BASE_DIR = os.path.dirname(__file__)
+for folder in ("data", "models"):
+    os.makedirs(os.path.join(BASE_DIR, folder), exist_ok=True)
 
 # Initialize database on startup
 init_db()
@@ -155,6 +163,54 @@ def dashboard():
                               training_schedule=[],
                               diet_plan=[],
                               error=str(e))
+
+
+@app.route('/assess', methods=['GET', 'POST'])
+@login_required
+def assess():
+    """
+    Player assessment page.
+
+    GET : render the assessment form
+    POST: collect metrics, run prediction, and show dashboard with results
+    """
+    player_name = session.get('player_name', 'Athlete')
+
+    if request.method == 'POST':
+        try:
+            # gather and convert input values
+            user_features = {
+                'age': int(request.form.get('age', 0)),
+                'weight': float(request.form.get('weight', 0)),
+                'height': float(request.form.get('height', 0)),
+                'bmi': float(request.form.get('bmi', 0)),
+                'training_frequency': int(request.form.get('training_frequency', 0)),
+                'previous_injuries': int(request.form.get('previous_injuries', 0)),
+                'sport': request.form.get('sport', 'Unknown')
+            }
+
+            # perform a raw prediction (for probability/logging)
+            risk_data = predict_risk(user_features)
+
+            # generate the full plan (schedule, diet) which also predicts risk internally
+            complete_plan = generate_complete_plan(user_features)
+
+            context = {
+                'player_name': player_name,
+                'injury_risk': complete_plan['injury_risk'],
+                'injury_region': complete_plan['injury_region'],
+                'injury_cause': complete_plan['injury_cause'],
+                'training_schedule': complete_plan['training_schedule'],
+                'diet_plan': complete_plan['diet_plan'],
+                'assessment_probability': risk_data.get('probability') if risk_data.get('success') else None
+            }
+            return render_template('dashboard.html', **context)
+        except Exception as exc:
+            error = f"Processing error: {str(exc)}"
+            return render_template('assess.html', error=error)
+
+    # GET
+    return render_template('assess.html')
 
 
 @app.route('/predict', methods=['POST'])

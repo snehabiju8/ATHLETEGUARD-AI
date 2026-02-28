@@ -209,7 +209,10 @@
 <body>
     <header>
         <h1>AthleteGuard AI Dashboard</h1>
-        <a href="{{ url_for('logout') }}">Logout</a>
+        <div>
+            <a href="{{ url_for('assess') }}">Assess</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
     </header>
     
     <div class="container">
@@ -233,6 +236,9 @@
                     <p><strong>Risk Level:</strong> {{ injury_risk }}</p>
                     <p><strong>Affected Area:</strong> {{ injury_region }}</p>
                     <p><strong>Likely Cause:</strong> {{ injury_cause }}</p>
+                    {% if assessment_probability is defined and assessment_probability is not none %}
+                    <p><strong>Confidence:</strong> {{ assessment_probability * 100 }}%</p>
+                    {% endif %}
                 </div>
                 <a href="{{ url_for('injury_visual', region=injury_region) }}" class="btn btn-primary">View Injury Area</a>
             </div>
@@ -273,8 +279,9 @@
         </div>
         
         <div class="button-group">
+            <a href="{{ url_for('assess') }}" class="btn btn-primary">New Assessment</a>
             <form method="POST" action="{{ url_for('predict') }}" style="margin: 0;">
-                <button type="submit" class="btn btn-primary">Generate New Assessment</button>
+                <button type="submit" class="btn btn-secondary">Quick Predict</button>
             </form>
             <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
         </div>

@@ -5,7 +5,7 @@ Orchestrates injury prediction, training schedule generation, and diet planning.
 
 from schedule import generate_schedule, format_schedule_for_display
 from diet import generate_diet_plan, format_diet_for_display
-from logic import predict_injury_risk
+from logic import predict_injury_risk, predict_risk  # alias same function, use either name
 
 
 def generate_complete_plan(user_features):
@@ -27,8 +27,9 @@ def generate_complete_plan(user_features):
     """
     
     # Step 1: Predict injury risk and region
-    injury_prediction = predict_injury_risk(user_features)
-    
+    # we can call predict_risk (alias) for clarity
+    injury_prediction = predict_risk(user_features)
+
     risk_level = injury_prediction.get('risk_level', 'Low')
     injury_region = injury_prediction.get('injury_region', 'General')
     injury_cause = injury_prediction.get('injury_cause', 'Unknown')
